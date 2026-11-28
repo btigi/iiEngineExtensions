@@ -1,0 +1,127 @@
+menu
+{
+	name 'II_CRAFT'
+	align center center
+	modal
+	ignoreesc
+	onOpen
+	"
+		II_Craft_OnOpen()
+	"
+	onClose
+	"
+		II_Craft_OnClose()
+	"
+	label
+	{
+		area 0 0 864 710
+		mosaic GUICUSTB
+	}
+	label
+	{
+		area 82 12 700 40
+		text lua "iiCraft.title"
+		text style "title"
+	}
+	label
+	{
+		area 46 116 336 48
+		text lua "II_Craft_StatusText()"
+		text style "normal"
+		text align center center
+	}
+	text
+	{
+		area 436 128 382 478
+		text lua "iiCraft.description"
+		text style "normal"
+		scrollbar 'GUISCRC'
+	}
+	list
+	{
+		column
+		{
+			width 16
+			label
+			{
+				bam GUIBTBUT
+				area 0 0 52 52
+				align center center
+				icon lua "iiCraft.rows[rowNumber] and iiCraft.rows[rowNumber].icon or ''"
+				count lua "iiCraft.rows[rowNumber] and iiCraft.rows[rowNumber].count or 0"
+			}
+		}
+		column
+		{
+			width 56
+			label
+			{
+				area 4 0 -1 -1
+				text lua "iiCraft.rows[rowNumber] and iiCraft.rows[rowNumber].name or ''"
+				text style "normal"
+				align left center
+			}
+		}
+		column
+		{
+			width 14
+			label
+			{
+				area 0 4 45 42
+				bam GUIOSW
+				frame lua "II_Craft_PlusMinusFrame(3, rowNumber)"
+				sequence 0
+			}
+		}
+		column
+		{
+			width 14
+			label
+			{
+				area 0 4 45 42
+				bam GUIOSW
+				frame lua "II_Craft_PlusMinusFrame(4, rowNumber)"
+				sequence 1
+			}
+		}
+		scrollbar 'GUISCRC'
+		rowheight 52
+		hidehighlight
+		area 42 192 340 414
+		table "iiCraft.rows"
+		var iiCraftSelection
+		action
+		"
+			II_Craft_OnListClick()
+		"
+	}
+	button
+	{
+		bam GUIBUTMT
+		area 210 653 234 44
+		align center center
+		text lua "iiCraft.craftLabel"
+		text style "button"
+		text align center center
+		action
+		"
+			Infinity_PlaySound('GAM_09')
+			II_Craft_OnCraft()
+		"
+	}
+	button
+	{
+		on escape
+		bam GUIBUTMT
+		area 464 653 234 44
+		align center center
+		text lua "iiCraft.cancelLabel"
+		text style "button"
+		text align center center
+		action
+		"
+			Infinity_PlaySound('GAM_09')
+			Infinity_PopMenu('II_CRAFT')
+		"
+	}
+}

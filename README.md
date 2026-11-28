@@ -230,6 +230,54 @@ Details: [docs/StoreHasItem.md](docs/StoreHasItem.md)
 
 Console: `[iiEEStoreHasItem] StoreHasItem (trigger 0x4112) installed.`
 
+### 12 - UI: Crafting
+
+Adds an HLA-style crafting screen opened from Lua:
+
+```lua
+II_Craft_Open({ itemType = 9, recipes = "IICRAFT" })
+```
+
+Lists the selected character’s inventory (optionally filtered by item type), with + / − per stack. **Craft** matches the selection against `IICRAFT.2DA` (or another 2DA), consumes the ingredients, and `GiveItemCreate`s the result.
+
+From a script:
+
+```
+EEex_Lua("II_Craft_Open({itemType=9,recipes='IICRAFT'})")
+```
+
+Details: [docs/Crafting.md](docs/Crafting.md)
+
+Console: `[iiEECraft] Crafting UI installed.`
+
+Also available as the standalone **iiCrafting** mod (same override files). Install only one of the two.
+
+### 13 - Feature: Cancellable rest
+
+Adds scripting trigger and instant action:
+
+```
+0x4113 RestAttempted()
+489 DenyRest()
+```
+
+A player rest-button click runs the master script immediately, on the world screen, character record, inventory, mage book, priest book, and options screen. `RestAttempted()` is true for that pass. `DenyRest()` cancels the rest. If a script tests the trigger and does not deny, the original button handler runs. If no script tests the trigger, the click is cancelled. Action 96 `Rest()`, `RestParty()`, and inn-room rests are not gated.
+
+```
+IF
+  RestAttempted()
+  !PartyHasItem("campsupplies")
+THEN
+  RESPONSE #100
+    DenyRest()
+    DisplayString(Player1,12345)
+END
+```
+
+Details: [docs/RestAttempted.md](docs/RestAttempted.md)
+
+Console: `[iiEERestAttempt] RestAttempted (trigger 0x4113) / DenyRest (action 489) installed.`
+
 
 ## Credit
 

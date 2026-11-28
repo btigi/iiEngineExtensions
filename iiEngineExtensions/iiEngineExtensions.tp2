@@ -193,3 +193,38 @@ COPY ~iiEngineExtensions/copy/M_IISTHI.lua~ ~override~
 // Register so script compilers can parse the trigger
 APPEND ~TRIGGER.IDS~ ~0x4112 StoreHasItem(S:Store*,S:Item*)~
 	UNLESS ~StoreHasItem(S:Store*~
+
+
+
+//-----------------------------------------------------------------------------
+// Crafting UI
+//-----------------------------------------------------------------------------
+BEGIN ~UI: Crafting~
+REQUIRE_PREDICATE GAME_IS ~bgee bg2ee~ ~This component requires BGEE, BG2EE, or EET.~
+REQUIRE_PREDICATE (FILE_EXISTS ~InfinityLoader.exe~ OR FILE_EXISTS ~override/M___EEex.lua~) ~This component requires EEex (InfinityLoader). Install EEex first, then re-run this installer.~
+
+COPY ~iiEngineExtensions/copy/M_IICRFT.lua~ ~override~
+COPY ~iiEngineExtensions/copy/II_CRAFT.MENU~ ~override~
+ACTION_IF NOT FILE_EXISTS ~override/IICRAFT.2DA~ BEGIN
+	COPY ~iiEngineExtensions/copy/IICRAFT.2DA~ ~override~
+END
+
+
+
+//-----------------------------------------------------------------------------
+// Cancellable rest
+//-----------------------------------------------------------------------------
+BEGIN ~Feature: Cancellable rest~
+REQUIRE_PREDICATE GAME_IS ~bgee bg2ee~ ~This component requires BGEE, BG2EE, or EET.~
+REQUIRE_PREDICATE (FILE_EXISTS ~InfinityLoader.exe~ OR FILE_EXISTS ~override/M___EEex.lua~) ~This component requires EEex (InfinityLoader). Install EEex first, then re-run this installer.~
+
+COPY ~iiEngineExtensions/copy/M_IIREST.lua~ ~override~
+
+APPEND ~TRIGGER.IDS~ ~0x4113 RestAttempted()~
+	UNLESS ~RestAttempted()~
+
+APPEND ~ACTION.IDS~ ~489 DenyRest()~
+	UNLESS ~DenyRest()~
+
+APPEND ~INSTANT.IDS~ ~489 DenyRest~
+	UNLESS ~489[ %TAB%]+DenyRest~
