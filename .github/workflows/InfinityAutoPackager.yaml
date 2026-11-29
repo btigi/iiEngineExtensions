@@ -28,7 +28,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Add README and docs to the zip package
+      - name: Add README and docs to the zip and iemod packages
         env:
           PACKAGE_BASE_NAME: ${{ steps.CreateIEModZipPackage.outputs.PackageBaseName }}
         run: |
@@ -40,8 +40,10 @@ jobs:
           (
             cd "$stage"
             7z a "${GITHUB_WORKSPACE}/${PACKAGE_BASE_NAME}.zip" iiEngineExtensions
+            7z a -tzip "${GITHUB_WORKSPACE}/${PACKAGE_BASE_NAME}.iemod" iiEngineExtensions
           )
           7z l "${GITHUB_WORKSPACE}/${PACKAGE_BASE_NAME}.zip" "iiEngineExtensions/README.md" "iiEngineExtensions/docs/*"
+          7z l "${GITHUB_WORKSPACE}/${PACKAGE_BASE_NAME}.iemod" "iiEngineExtensions/README.md" "iiEngineExtensions/docs/*"
           rm -rf "$stage"
 
       - name: Upload iemod package to latest release
