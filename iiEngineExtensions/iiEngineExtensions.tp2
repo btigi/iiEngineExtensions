@@ -1,8 +1,6 @@
 BACKUP ~weidu_external/iiEngineExtensions/backup~
 AUTHOR ~igi~
-VERSION ~0.10.0~
-
-ASK_EVERY_COMPONENT
+VERSION ~1~
 
 README ~iiEngineExtensions/readme.md~ 
 
@@ -254,6 +252,10 @@ END
 //-----------------------------------------------------------------------------
 // Cancellable rest
 //-----------------------------------------------------------------------------
+/*
+
+// DO NOT USE
+
 BEGIN ~Feature: Cancellable rest~
 DESIGNATED 600
 LABEL ~ii_engineextensions_deny-rest~
@@ -271,3 +273,5 @@ APPEND ~ACTION.IDS~ ~489 DenyRest()~
 
 APPEND ~INSTANT.IDS~ ~489 DenyRest~
 	UNLESS ~489[ %TAB%]+DenyRest~
+
+*/

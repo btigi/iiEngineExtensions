@@ -1,39 +1,3 @@
-## BG1
-| Component                           | 2.6 | 2.7 |
-|------------------------------------|:----:|-----|
-| 1 - Stackable secondary abilities   |     |  
-| 2 - Action: CentreCameraOn          |     |  
-| 3 - Record: party area visit path   | ✔  |  ✔
-| 4 - Action: SetStoreFlag            | ✔  |  ✔
-| 5 - Action: SetStoreRooms           | ✔  |  x (updates STO but not display)
-| 6 - Action: StoreDrinks             | ✔  |  ✔
-| 7 - Action: StoreLore               |  x  |  ✔
-| 8 - Action: RoomPrice               |  ✔ |  ✔
-| 9 - Trigger: StolenItemTrigger      |  ✔ |  ✔
-| 10 - Action: StoreCures             |  ✔ |  ✔
-| 11 - Trigger: StoreHasItem          |  ✔ |  ✔
-| 12 - UI: Crafting                   |  ✔ |  ✔
-| 13 - Feature: Cancellable rest      |  x |  x (prevents normal rest)
-
-
-## BG2
-| Component                           | 2.6 | 2.7 |
-|------------------------------------|:----:|-----|
-| 1 - Stackable secondary abilities   |     |  
-| 2 - Action: CentreCameraOn          |     |  
-| 3 - Record: party area visit path   |  ✔  |  ✔
-| 4 - Action: SetStoreFlag            |  ✔  |  ✔
-| 5 - Action: SetStoreRooms           |  ✔  |  ✔
-| 6 - Action: StoreDrinks             |  ✔  |  ✔
-| 7 - Action: StoreLore               |  ✔  |  ✔
-| 8 - Action: RoomPrice               |  ✔  |  ✔
-| 9 - Trigger: StolenItemTrigger      |  ✔  |  ✔
-| 10 - Action: StoreCures             |  ✔  |  ✔
-| 11 - Trigger: StoreHasItem          |  ✔  |  ✔
-| 12 - UI: Crafting                   |  ✔  |  ✔
-| 13 - Feature: Cancellable rest      |  x  |  x (prevents normal rest)
-
-
 # iiEngineExtensions
 
 iiEngineExtensions is a Weidu mod for Baldur's Gate Enhanced Edition and Baldur's Gate 2 Enhanced Edition, built on top of EEex, providing a couple of engine extensions.
@@ -355,6 +319,9 @@ Also available as the standalone **iiCrafting** mod (same override files). Insta
 
 
 ### 13 - Feature: Cancellable rest
+
+### DO NOT USE
+This component is not offered in the installation process as it's commented out in the TP2. The component is under development and should not be used.
 
 Allows the clicking of the rest button to be intercepted by script and optionally denied
 Action 96 `Rest()`, `RestParty()`, and inn-room rests are not handled so as not to interfere with in-game functions.
