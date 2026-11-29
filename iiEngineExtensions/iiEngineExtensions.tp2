@@ -1,12 +1,19 @@
-BACKUP ~iiEngineExtensions/backup~
+BACKUP ~weidu_external/iiEngineExtensions/backup~
 AUTHOR ~igi~
 VERSION ~0.10.0~
+
+ASK_EVERY_COMPONENT
+
+README ~iiEngineExtensions/readme.md~ 
 
 
 //-----------------------------------------------------------------------------
 // Stack Depletion
 //-----------------------------------------------------------------------------
 BEGIN ~Fix: Stack Depletion~
+DESIGNATED 0
+LABEL ~ii_engineextensions_stack_depletion~
+
 REQUIRE_PREDICATE GAME_IS ~bgee bg2ee~ ~This component requires BGEE, BG2EE, or EET.~
 REQUIRE_PREDICATE (FILE_EXISTS ~InfinityLoader.exe~ OR FILE_EXISTS ~override/M___EEex.lua~) ~This component requires EEex (InfinityLoader). Install EEex first, then re-run this installer.~
 
@@ -18,6 +25,9 @@ COPY ~iiEngineExtensions/copy/M_IISTKF.lua~ ~override~
 // CentreCameraOn
 //-----------------------------------------------------------------------------
 BEGIN ~Action: CentreCameraOn~
+DESIGNATED 50
+LABEL ~ii_engineextensions_centre-camera-on~
+
 REQUIRE_PREDICATE GAME_IS ~bgee bg2ee~ ~This component requires BGEE, BG2EE, or EET.~
 REQUIRE_PREDICATE (FILE_EXISTS ~InfinityLoader.exe~ OR FILE_EXISTS ~override/M___EEex.lua~) ~This component requires EEex (InfinityLoader). Install EEex first, then re-run this installer.~
 
@@ -36,6 +46,9 @@ APPEND ~INSTANT.IDS~ ~480 CentreCameraOn~
 // Party Path
 //-----------------------------------------------------------------------------
 BEGIN ~Feature: Record party path~
+DESIGNATED 100
+LABEL ~ii_engineextensions_rec-record-party-path~
+
 REQUIRE_PREDICATE GAME_IS ~bgee bg2ee~ ~This component requires BGEE, BG2EE, or EET.~
 REQUIRE_PREDICATE (FILE_EXISTS ~InfinityLoader.exe~ OR FILE_EXISTS ~override/M___EEex.lua~) ~This component requires EEex (InfinityLoader). Install EEex first, then re-run this installer.~
 
@@ -47,6 +60,9 @@ COPY ~iiEngineExtensions/copy/M_IIPATH.lua~ ~override~
 // SetStoreFlag
 //-----------------------------------------------------------------------------
 BEGIN ~Action: SetStoreFlag~
+DESIGNATED 150
+LABEL ~ii_engineextensions_set-store-flag~
+
 REQUIRE_PREDICATE GAME_IS ~bgee bg2ee~ ~This component requires BGEE, BG2EE, or EET.~
 REQUIRE_PREDICATE (FILE_EXISTS ~InfinityLoader.exe~ OR FILE_EXISTS ~override/M___EEex.lua~) ~This component requires EEex (InfinityLoader). Install EEex first, then re-run this installer.~
 
@@ -66,6 +82,9 @@ APPEND ~INSTANT.IDS~ ~481 SetStoreFlag~
 // SetStoreRooms
 //-----------------------------------------------------------------------------
 BEGIN ~Action: SetStoreRooms~
+DESIGNATED 200
+LABEL ~ii_engineextensions_set-store-rooms~
+
 REQUIRE_PREDICATE GAME_IS ~bgee bg2ee~ ~This component requires BGEE, BG2EE, or EET.~
 REQUIRE_PREDICATE (FILE_EXISTS ~InfinityLoader.exe~ OR FILE_EXISTS ~override/M___EEex.lua~) ~This component requires EEex (InfinityLoader). Install EEex first, then re-run this installer.~
 
@@ -85,6 +104,9 @@ APPEND ~INSTANT.IDS~ ~482 SetStoreRooms~
 // StoreDrinks
 //-----------------------------------------------------------------------------
 BEGIN ~Action: StoreDrinks~
+DESIGNATED 250
+LABEL ~ii_engineextensions_store-drinks~
+
 REQUIRE_PREDICATE GAME_IS ~bgee bg2ee~ ~This component requires BGEE, BG2EE, or EET.~
 REQUIRE_PREDICATE (FILE_EXISTS ~InfinityLoader.exe~ OR FILE_EXISTS ~override/M___EEex.lua~) ~This component requires EEex (InfinityLoader). Install EEex first, then re-run this installer.~
 
@@ -109,6 +131,9 @@ APPEND ~INSTANT.IDS~ ~484 RemoveStoreDrink~
 // StoreLore
 //-----------------------------------------------------------------------------
 BEGIN ~Action: StoreLore~
+DESIGNATED 300
+LABEL ~ii_engineextensions_store-lore~
+
 REQUIRE_PREDICATE GAME_IS ~bgee bg2ee~ ~This component requires BGEE, BG2EE, or EET.~
 REQUIRE_PREDICATE (FILE_EXISTS ~InfinityLoader.exe~ OR FILE_EXISTS ~override/M___EEex.lua~) ~This component requires EEex (InfinityLoader). Install EEex first, then re-run this installer.~
 
@@ -127,6 +152,9 @@ APPEND ~INSTANT.IDS~ ~485 SetStoreLore~
 // RoomPrice
 //-----------------------------------------------------------------------------
 BEGIN ~Action: RoomPrice~
+DESIGNATED 350
+LABEL ~ii_engineextensions_room-price~
+
 REQUIRE_PREDICATE GAME_IS ~bgee bg2ee~ ~This component requires BGEE, BG2EE, or EET.~
 REQUIRE_PREDICATE (FILE_EXISTS ~InfinityLoader.exe~ OR FILE_EXISTS ~override/M___EEex.lua~) ~This component requires EEex (InfinityLoader). Install EEex first, then re-run this installer.~
 
@@ -146,6 +174,9 @@ APPEND ~INSTANT.IDS~ ~486 SetRoomPrice~
 // StolenItemTrigger
 //-----------------------------------------------------------------------------
 BEGIN ~Trigger: StolenItemTrigger~
+DESIGNATED 400
+LABEL ~ii_engineextensions_stolen-item-trigger~
+
 REQUIRE_PREDICATE GAME_IS ~bgee bg2ee~ ~This component requires BGEE, BG2EE, or EET.~
 REQUIRE_PREDICATE (FILE_EXISTS ~InfinityLoader.exe~ OR FILE_EXISTS ~override/M___EEex.lua~) ~This component requires EEex (InfinityLoader). Install EEex first, then re-run this installer.~
 
@@ -161,6 +192,9 @@ APPEND ~TRIGGER.IDS~ ~0x4111 HasStolenItem(O:Object*)~
 // StoreCures
 //-----------------------------------------------------------------------------
 BEGIN ~Action: StoreCures~
+DESIGNATED 450
+LABEL ~ii_engineextensions_store-cures~
+
 REQUIRE_PREDICATE GAME_IS ~bgee bg2ee~ ~This component requires BGEE, BG2EE, or EET.~
 REQUIRE_PREDICATE (FILE_EXISTS ~InfinityLoader.exe~ OR FILE_EXISTS ~override/M___EEex.lua~) ~This component requires EEex (InfinityLoader). Install EEex first, then re-run this installer.~
 
@@ -185,6 +219,9 @@ APPEND ~INSTANT.IDS~ ~488 RemoveStoreCure~
 // StoreHasItem
 //-----------------------------------------------------------------------------
 BEGIN ~Trigger: StoreHasItem~
+DESIGNATED 500
+LABEL ~ii_engineextensions_store-has-item~
+
 REQUIRE_PREDICATE GAME_IS ~bgee bg2ee~ ~This component requires BGEE, BG2EE, or EET.~
 REQUIRE_PREDICATE (FILE_EXISTS ~InfinityLoader.exe~ OR FILE_EXISTS ~override/M___EEex.lua~) ~This component requires EEex (InfinityLoader). Install EEex first, then re-run this installer.~
 
@@ -200,6 +237,9 @@ APPEND ~TRIGGER.IDS~ ~0x4112 StoreHasItem(S:Store*,S:Item*)~
 // Crafting UI
 //-----------------------------------------------------------------------------
 BEGIN ~UI: Crafting~
+DESIGNATED 550
+LABEL ~ii_engineextensions_crafting-ui~
+
 REQUIRE_PREDICATE GAME_IS ~bgee bg2ee~ ~This component requires BGEE, BG2EE, or EET.~
 REQUIRE_PREDICATE (FILE_EXISTS ~InfinityLoader.exe~ OR FILE_EXISTS ~override/M___EEex.lua~) ~This component requires EEex (InfinityLoader). Install EEex first, then re-run this installer.~
 
@@ -215,6 +255,9 @@ END
 // Cancellable rest
 //-----------------------------------------------------------------------------
 BEGIN ~Feature: Cancellable rest~
+DESIGNATED 600
+LABEL ~ii_engineextensions_deny-rest~
+
 REQUIRE_PREDICATE GAME_IS ~bgee bg2ee~ ~This component requires BGEE, BG2EE, or EET.~
 REQUIRE_PREDICATE (FILE_EXISTS ~InfinityLoader.exe~ OR FILE_EXISTS ~override/M___EEex.lua~) ~This component requires EEex (InfinityLoader). Install EEex first, then re-run this installer.~
 

@@ -2,7 +2,7 @@
 -- ACTION.IDS 481 — sets or clears a bit in the STO header flags dword (file offset 0x0010 /
 -- CStore.m_header.m_nStoreFlags), then marshals the store so the change is packed into saves.
 -- Requires EEex; start the game with InfinityLoader.exe.
--- Supported: BGEE / BG2EE 2.6.6.0 Win64 (RVAs relative to CItem::GetAbility).
+-- Supported: BGEE / BG2EE 2.6.6.0 and 2.7.3.0 Win64 (RVAs relative to CItem::GetAbility).
 
 (function()
 
@@ -14,12 +14,29 @@
 	local ACTION_ID = 481
 
 	-- CStore::* is not in InfinityLoader's pattern DB; resolve via offsets from a labeled symbol
-	-- (same approach as M_IISTKF). Values from EEex function_names.db for BG2EE 2.6.6.0.
+	-- (same approach as M_IISTKF). Values from EEex function_names.db for BG2EE 2.6.6.0;
+	-- the CStore deltas are the same in 2.7.3.0.
 	local OFF_CTOR_FROM_RESREF = 0x54170 -- CStore::CStore(CResRef&)
 	local OFF_DTOR             = 0x54280 -- CStore::~CStore
 	local OFF_INVALIDATE       = 0x550E0 -- CStore::InvalidateStore
 	local OFF_MARSHAL          = 0x55260 -- CStore::Marshal
 	local OFF_SET_RESREF       = 0x55540 -- CStore::SetResRef
+
+	-- The CScreenStore deltas differ per build.
+	local builds = {
+		{ -- 2.6.6.0
+			startStore          = 0xE9B30, -- CScreenStore::StartStore
+			updateIdentifyItems = 0xEBE20, -- CScreenStore::UpdateIdentifyItems
+		},
+		{ -- 2.7.3.0
+			startStore          = 0xE9F10,
+			updateIdentifyItems = 0xEC200,
+		},
+	}
+	local SIG_START_STORE = { 0x40, 0x53, 0x55, 0x56, 0x57, 0x41, 0x56, 0x41, 0x57, 0x48, 0x83, 0xEC, 0x48 }
+	-- Offset inside StartStore of `mov dword [rsi+0x8FC], 1`; the same in both builds.
+	local OFF_AFTER_BUTTONS = 0x4FB
+	local afterButtonsPattern = { 0xC7, 0x86, 0xFC, 0x08, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00 }
 
 	local getAbility = EEex_TryLabel("CItem::GetAbility")
 	if not getAbility then
@@ -59,10 +76,23 @@
 	expectBytes(dtor, "CStore::~CStore", { 0x48, 0x89, 0x5C, 0x24, 0x08 })
 	expectBytes(setResRef, "CStore::SetResRef", { 0x4C, 0x8B, 0xDC })
 
+	-- Use the row whose StartStore prologue and after-buttons instruction both match.
+	-- With no match both stay nil: the action still installs, without the StartStore hook.
+	local startStore, updateIdentifyItems
+	for _, build in ipairs(builds) do
+		if matchesBytes(getAbility + build.startStore, SIG_START_STORE)
+			and matchesBytes(getAbility + build.startStore + OFF_AFTER_BUTTONS, afterButtonsPattern)
+		then
+			startStore          = getAbility + build.startStore
+			updateIdentifyItems = getAbility + build.updateIdentifyItems
+			break
+		end
+	end
 
 	-- void __fastcall f(this)
 	if type(II_Sto_CallThis0) ~= "function" then
 		EEex_JITNearAsLuaFunction("II_Sto_CallThis0", {[[
+			#STACK_MOD(8) ; This was called, the ret ptr broke alignment
 			#MAKE_SHADOW_SPACE(48)
 			mov qword ptr ss:[rsp+#SHADOW_SPACE_BOTTOM(-8)], rbx
 			mov qword ptr ss:[rsp+#SHADOW_SPACE_BOTTOM(-16)], rsi
@@ -96,6 +126,7 @@
 	-- void __fastcall f(this, void* arg)
 	if type(II_Sto_CallThisPtr) ~= "function" then
 		EEex_JITNearAsLuaFunction("II_Sto_CallThisPtr", {[[
+			#STACK_MOD(8) ; This was called, the ret ptr broke alignment
 			#MAKE_SHADOW_SPACE(64)
 			mov qword ptr ss:[rsp+#SHADOW_SPACE_BOTTOM(-8)], rbx
 			mov qword ptr ss:[rsp+#SHADOW_SPACE_BOTTOM(-16)], rsi
@@ -140,6 +171,7 @@
 	-- void f(void* arg) — static InvalidateStore(CResRef&)
 	if type(II_Sto_CallPtr) ~= "function" then
 		EEex_JITNearAsLuaFunction("II_Sto_CallPtr", {[[
+			#STACK_MOD(8) ; This was called, the ret ptr broke alignment
 			#MAKE_SHADOW_SPACE(48)
 			mov qword ptr ss:[rsp+#SHADOW_SPACE_BOTTOM(-8)], rbx
 			mov qword ptr ss:[rsp+#SHADOW_SPACE_BOTTOM(-16)], rsi
@@ -191,6 +223,13 @@
 			return normalizeStoreResref(s)
 		end
 		return ""
+	end
+
+	-- CStore::SetResRef reads the STO data without a null check, so constructing a CStore for a
+	-- resref that has no (readable) STO crashes the game. Check before loading.
+	-- CResRef keeps 8 characters, so look up the same truncated name the engine would.
+	local function storeResourceExists(storeName)
+		return EEex_Resource_Demand(storeName:sub(1, 8), "STO") ~= nil
 	end
 
 	local function applyFlagBit(flags, bitIndex, setBit)
@@ -295,13 +334,12 @@
 		if screen == nil then
 			return
 		end
-		-- Prefer bound methods; fall back to RVA from CItem::GetAbility (2.6.6.0).
+		-- Prefer bound methods; fall back to the per-build CScreenStore::UpdateIdentifyItems address.
 		local ok = pcall(function()
 			screen:UpdateIdentifyItems()
 		end)
 		if not ok then
-			local updateIdentifyItems = getAbility + 0xEBE20 -- CScreenStore::UpdateIdentifyItems
-			if matchesBytes(updateIdentifyItems, { 0x48, 0x89, 0x5C, 0x24, 0x08 }) then
+			if updateIdentifyItems and matchesBytes(updateIdentifyItems, { 0x48, 0x89, 0x5C, 0x24, 0x08 }) then
 				II_Sto_CallThis0(EEex_UDToPtr(screen), updateIdentifyItems)
 			end
 		end
@@ -318,16 +356,13 @@
 	-- show Identify / Donate / Cures / Drinks / Buy-Sell when the matching bits are set.
 	-- Pure ASM only — GenLuaCall mid-StartStore silently access-violates on this build.
 	-- Fill order matches Lua: Rooms, BuySell, Identify, Donate, Cures, Drinks (cap 4).
-	local OFF_START_STORE = 0xE9B30
-	local OFF_AFTER_BUTTONS = 0x4FB -- mov dword [rsi+0x8FC], 1
-	local afterButtons = getAbility + OFF_START_STORE + OFF_AFTER_BUTTONS
-	local afterButtonsPattern = { 0xC7, 0x86, 0xFC, 0x08, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00 }
-	-- CScreenStore / CStore field offsets (BG2EE 2.6.6.0 x64), verified against StartStore.
+	-- CScreenStore / CStore field offsets (2.6.6.0 and 2.7.3.0 x64), verified against StartStore.
 	local OFF_BUTTONS = 0x78C -- m_adwButtonPanelId[4]
 	local OFF_PSTORE  = 0x7A0 -- m_pStore
 	local OFF_STYPE   = 0x08  -- CStore: store type
 	local OFF_SFLAGS  = 0x10  -- CStore: store flags
-	if matchesBytes(afterButtons, afterButtonsPattern) then
+	if startStore then
+		local afterButtons = startStore + OFF_AFTER_BUTTONS
 		EEex_DisableCodeProtection()
 		EEex_HookBeforeRestoreWithLabels(afterButtons, 0, 10, 10, {
 			{"stack_mod", 8},
@@ -421,8 +456,8 @@
 		}))
 		EEex_EnableCodeProtection()
 	else
-		print("[iiEESetStoreFlag] Warning: StartStore after-buttons pattern mismatch at "
-			.. EEex_ToHex(afterButtons) .. "; flag-driven store buttons skipped.")
+		print("[iiEESetStoreFlag] Warning: CScreenStore::StartStore not found (unsupported game build);"
+			.. " flag-driven store buttons skipped.")
 	end
 
 	-- Kept for live SetStoreFlag while the store UI is already open (Lua-safe path).
@@ -505,6 +540,10 @@
 		local setBit = curAction.m_specificID2 ~= 0
 
 		if storeName == "" or type(bitIndex) ~= "number" or bitIndex < 0 or bitIndex > 31 then
+			return EEex_Action_ReturnType.ACTION_ERROR
+		end
+
+		if not storeResourceExists(storeName) then
 			return EEex_Action_ReturnType.ACTION_ERROR
 		end
 

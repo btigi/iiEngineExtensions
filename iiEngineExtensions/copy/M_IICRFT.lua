@@ -351,18 +351,19 @@
 			return idx
 		end
 
-		local colIng1 = col("ING1")
-		local colQty1 = col("QTY1")
-		local colIng2 = col("ING2")
-		local colQty2 = col("QTY2")
-		local colIng3 = col("ING3")
-		local colQty3 = col("QTY3")
+		local MAX_INGREDIENTS = 5
+		local colIngs = {}
+		local colQtys = {}
+		for i = 1, MAX_INGREDIENTS do
+			colIngs[i] = col("ING" .. i)
+			colQtys[i] = col("QTY" .. i)
+		end
 		local colResult = col("RESULT")
 		local colRqty = col("RQTY")
 		local colSuccess = col("SUCCESS")
 		local colSuccessSnd = col("SUCCESS_SND")
 
-		if colIng1 < 0 or colResult < 0 then
+		if colIngs[1] < 0 or colResult < 0 then
 			dbg("recipe 2DA " .. resref .. " missing ING1/RESULT columns")
 			return {}
 		end
@@ -403,9 +404,9 @@
 			local result = upperResref(cell(colResult, y))
 			if result ~= "" and result ~= "*" then
 				local ings = {}
-				addIngredient(ings, colIng1, colQty1, y)
-				addIngredient(ings, colIng2, colQty2, y)
-				addIngredient(ings, colIng3, colQty3, y)
+				for i = 1, MAX_INGREDIENTS do
+					addIngredient(ings, colIngs[i], colQtys[i], y)
+				end
 				if #ings > 0 then
 					local rqty = tokenToNumber(cell(colRqty, y), 1)
 					if rqty < 1 then

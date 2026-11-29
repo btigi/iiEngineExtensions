@@ -1,4 +1,4 @@
-# SetStoreLore - ACTION.IDS 485
+# SetStoreLore — ACTION.IDS 485
 
 ## Synopsis
 
@@ -21,18 +21,19 @@ Store lore is compared against item lore when deciding whether the store can ide
 
 ```
 IF
-  Global("iiHighLore","GLOBAL",1)
+  Global("iiDemo","GLOBAL",9)
 THEN
   RESPONSE #100
-    SetGlobal("iiHighLore","GLOBAL",2)
-    SetStoreLore("BERNARD",100)
+    SetGlobal("iiDemo","GLOBAL",10)
+    SetStoreLore("INN2616",100)
 END
 ```
 
 ## Requirements
 
 - EEex + InfinityLoader
-- BGEE / BG2EE **2.6.6.0 Win64**
+- BGEE / BG2EE **2.6.6.0 or 2.7.3.0 Win64**
+- Action ID **485**
 
 ## Behaviour notes
 

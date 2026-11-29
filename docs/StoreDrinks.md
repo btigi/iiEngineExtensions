@@ -1,4 +1,4 @@
-# StoreDrinks - ACTION.IDS 483 / 484
+# StoreDrinks — ACTION.IDS 483 / 484
 
 ## Synopsis
 
@@ -41,24 +41,19 @@ Instant actions. Add or remove a drink entry in a store's drinks array, then mar
 
 ```
 IF
-  Global("iiNewDrink","GLOBAL",1)
+  Global("iiDemo","GLOBAL",7)
 THEN
   RESPONSE #100
-    SetGlobal("iiNewDrink","GLOBAL",2)
+    SetGlobal("iiDemo","GLOBAL",8)
     AddStoreDrink("INN2616",4098,"RUUMDR01",10,2)
+    RemoveStoreDrink("INN2616",4098)
 END
-```
-
-Remove it later:
-
-```
-RemoveStoreDrink("INN2616",4098)
 ```
 
 ## Requirements
 
 - EEex + InfinityLoader
-- BGEE / BG2EE **2.6.6.0 Win64**
+- BGEE / BG2EE **2.6.6.0 or 2.7.3.0 Win64**
 - Action IDs **483** / **484**
 
 ## Behaviour notes

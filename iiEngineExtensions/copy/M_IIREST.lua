@@ -374,7 +374,7 @@
 
 		EEex_DefineAssemblyLabel("CInfGame::CanRestParty", canRest)
 
-		-- BGEE/BG2EE 2.6.6.0 Win64 prologues. Infinity_OnRest's disp32 is build-specific;
+		-- BGEE/BG2EE 2.6.6.0 and 2.7.3.0 Win64 prologues. Infinity_OnRest's disp32 is build-specific;
 		-- only the opcode form is checked, then relocated after the shim.
 		expectBytes(world, "CScreenWorld::OnRestButtonClick", { 0x48, 0x89, 0x5C, 0x24, 0x08 })
 		expectBytes(character, "CScreenCharacter::OnRestButtonClick", { 0x48, 0x89, 0x5C, 0x24, 0x18 })

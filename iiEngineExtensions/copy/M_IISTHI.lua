@@ -3,7 +3,7 @@
 -- item for sale. Constructs a temporary CStore from the STO resref, walks the
 -- items-for-sale linked list (CPtrList at CStore+0xA0), and checks for a
 -- matching ITM resref. Requires EEex + InfinityLoader.
--- Supported: BGEE / BG2EE 2.6.6.0 Win64 (RVAs relative to CItem::GetAbility).
+-- Supported: BGEE / BG2EE 2.6.6.0 and 2.7.3.0 Win64 (RVAs relative to CItem::GetAbility).
 
 (function()
 
@@ -55,6 +55,7 @@
 	-- void __fastcall f(this, func) → func(this)
 	if type(II_Sto_CallThis0) ~= "function" then
 		EEex_JITNearAsLuaFunction("II_Sto_CallThis0", {[[
+			#STACK_MOD(8) ; This was called, the ret ptr broke alignment
 			#MAKE_SHADOW_SPACE(48)
 			mov qword ptr ss:[rsp+#SHADOW_SPACE_BOTTOM(-8)], rbx
 			mov qword ptr ss:[rsp+#SHADOW_SPACE_BOTTOM(-16)], rsi
@@ -88,6 +89,7 @@
 	-- void __fastcall f(this, func, arg) → func(this, arg)
 	if type(II_Sto_CallThisPtr) ~= "function" then
 		EEex_JITNearAsLuaFunction("II_Sto_CallThisPtr", {[[
+			#STACK_MOD(8) ; This was called, the ret ptr broke alignment
 			#MAKE_SHADOW_SPACE(64)
 			mov qword ptr ss:[rsp+#SHADOW_SPACE_BOTTOM(-8)], rbx
 			mov qword ptr ss:[rsp+#SHADOW_SPACE_BOTTOM(-16)], rsi
@@ -172,6 +174,13 @@
 		return ""
 	end
 
+	-- CStore::SetResRef reads the STO data without a null check, so constructing a CStore for a
+	-- resref that has no (readable) STO crashes the game. Check before loading.
+	-- CResRef keeps 8 characters, so look up the same truncated name the engine would.
+	local function storeResourceExists(storeName)
+		return EEex_Resource_Demand(storeName:sub(1, 8), "STO") ~= nil
+	end
+
 	local function destroyStore(store)
 		local ok = pcall(function()
 			store:Destruct()
@@ -242,7 +251,7 @@
 		local ok, result = pcall(function()
 			local storeName = normalizeResref(trigger.m_string1.m_pchData:get())
 			local itemName  = normalizeResref(trigger.m_string2.m_pchData:get())
-			if storeName == "" or itemName == "" then
+			if storeName == "" or itemName == "" or not storeResourceExists(storeName) then
 				return false
 			end
 			return storeContainsItem(storeName, itemName)

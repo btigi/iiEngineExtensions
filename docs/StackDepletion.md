@@ -1,22 +1,35 @@
-# Stack Depletion
+# Stack Depletion — Fix
 
-Source: EEex `function_names.db` (from PDB) + local `Baldur.exe` (FileVersion 2.6.6.0).
+## Synopsis
+
+Using secondary abilities on stackable items now decrements the stack by one, instead of consuming the whole stack.
+
+No scripting API — this is an engine behaviour fix.
+
+## Requirements
+
+- EEex + InfinityLoader
+- BGEE / BG2EE **2.6.6.0 or 2.7.3.0 Win64**
+
+## Behaviour notes
+
+Source: EEex `function_names.db` (from PDB) + local `Baldur.exe` (FileVersion 2.6.6.0); Beamdog PDB + local `BaldurII.exe` (FileVersion 2.7.3.0).
 
 Image base (preferred): `0x140000000`. Runtime addresses = module base + RVA (ASLR).
 
-## Key symbols (BG2EE / BGEE)
+### Key symbols (BG2EE / BGEE)
 
-| Symbol | VA (PDB) | RVA |
-|--------|----------|-----|
-| `CItem::GetAbility` | `0x1401FB0D0` | `0x1FB0D0` |
-| `CItem::GetMaxStackable` | `0x1401FB940` | `0x1FB940` |
-| `CItem::GetUsageCount` | `0x1401FF4B0` | `0x1FF4B0` |
-| `CItem::SetUsageCount` | `0x1402004B0` | `0x2004B0` |
-| `CGameSprite::UseItem` | `0x1403BA8C0` | `0x3BA8C0` |
-| `CGameSprite::UseItemPoint` | `0x1403BB9C0` | `0x3BB9C0` |
-| `CMessageUseItemCharges::Run` | `0x140218EA0` | `0x218EA0` |
+| Symbol | RVA (2.6.6.0) | RVA (2.7.3.0) |
+|--------|---------------|---------------|
+| `CItem::GetAbility` | `0x1FB0D0` | `0x1FB330` |
+| `CItem::GetMaxStackable` | `0x1FB940` | `0x1FBBA0` |
+| `CItem::GetUsageCount` | `0x1FF4B0` | `0x1FF710` |
+| `CItem::SetUsageCount` | `0x2004B0` | `0x200710` |
+| `CGameSprite::UseItem` | `0x3BA8C0` | `0x3BAF00` |
+| `CGameSprite::UseItemPoint` | `0x3BB9C0` | `0x3BC000` |
+| `CMessageUseItemCharges::Run` | `0x218EA0` | `0x219100` |
 
-InfinityLoader already patterns `CItem::GetAbility` (`7535488B4B08`, `ADD -40`). Offsets from that label:
+InfinityLoader already patterns `CItem::GetAbility` (`7535488B4B08`, `ADD -40`). Offsets from that label (the same in both builds):
 
 | Target | Offset from `CItem::GetAbility` |
 |--------|----------------------------------|
@@ -26,7 +39,7 @@ InfinityLoader already patterns `CItem::GetAbility` (`7535488B4B08`, `ADD -40`).
 
 IWDEE 2.6.6.0 uses different RVAs — not supported by this mod’s offset table.
 
-## `CItem` usage fields (x64)
+### `CItem` usage fields (x64)
 
 | Offset | Field |
 |--------|-------|
@@ -37,7 +50,7 @@ IWDEE 2.6.6.0 uses different RVAs — not supported by this mod’s offset table
 
 `Item_Header_st.maxStackable` @ `0x38`. Ability `maxUsageCount` @ header `0x22`, depletion @ `0x24`.
 
-## Bug mechanism
+### Bug mechanism
 
 `CItem::GetUsageCount` / `SetUsageCount`:
 
@@ -53,8 +66,10 @@ SetUsageCount(item, abilityIndex, count - 1)
 
 Primary (ability 0) on a potion stack therefore decrements the stack. Secondary abilities decrement a separate charge field (often `1`); hitting zero triggers vanish and the **whole stack** disappears.
 
-Call sites that hit this path include `UseItem` (`0x3BB8E9`), `UseItemPoint` (`0x3BC3C9`), and `CMessageUseItemCharges::Run` (`0x218F43`).
+Call sites that hit this path include `UseItem` (`0x3BB8E9`), `UseItemPoint` (`0x3BC3C9`), and `CMessageUseItemCharges::Run` (`0x218F43`). Those are 2.6.6.0 RVAs; in 2.7.3.0 they are `0x3BBF29`, `0x3BCA09`, and `0x2191A3`.
 
-## Hook site
+### Hook site
 
 Entry of `GetUsageCount` and `SetUsageCount`: if `nAbility > 0` and `GetMaxStackable(this) > 1`, force `nAbility = 0` so secondary uses share the stack counter (IESDP stack-depletion rule).
+
+Console: `[iiEEexStackFix] Stackable secondary-ability deplete fix installed.`

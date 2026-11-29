@@ -8,8 +8,13 @@ CentreCameraOn(O:Object*)
 
 Instant action. Resolves `Object`, switches the visible area to that object's loaded map if needed, then centres the viewport on the object's position.
 
-## Intended teleport-marker pattern
+## Parameters
 
+| Param | Type | Meaning |
+|-------|------|---------|
+| Object | object | Creature or global object to centre on (`"my_beacon"`, `Player1`, etc.) |
+
+## Example
 
 ```
 IF
@@ -28,6 +33,7 @@ END
 ## Requirements
 
 - EEex + InfinityLoader
+- BGEE / BG2EE **2.6.6.0 or 2.7.3.0 Win64**
 - Target object must exist and have a **loaded** `m_pArea` (MakeGlobal markers that live on a visited/cached map qualify)
 - Action ID **480** (EEex reserves 472–479)
 

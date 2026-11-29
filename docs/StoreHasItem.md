@@ -1,4 +1,4 @@
-# StoreHasItem - TRIGGER.IDS 0x4112
+# StoreHasItem — TRIGGER.IDS 0x4112
 
 ## Synopsis
 
@@ -42,7 +42,7 @@ END
 ## Requirements
 
 - EEex + InfinityLoader
-- BGEE / BG2EE **2.6.6.0 Win64**
+- BGEE / BG2EE **2.6.6.0 or 2.7.3.0 Win64**
 - Trigger ID **0x4112**
 
 ## Behaviour notes

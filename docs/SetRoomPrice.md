@@ -1,4 +1,4 @@
-# SetRoomPrice - ACTION.IDS 486
+# SetRoomPrice — ACTION.IDS 486
 
 ## Synopsis
 
@@ -16,7 +16,7 @@ Instant action. Sets one room rental price dword on a store, then marshals the s
 | Room | 0–3 | Room tier (`STOREROOM.IDS`) |
 | Price | integer | New rental price in gold (`>= 0`) |
 
-### Room types (`STOREROOM.IDS`)
+## Room types (`STOREROOM.IDS`)
 
 | ID | Symbol | STO offset |
 |----|--------|------------|
@@ -31,10 +31,10 @@ Room prices are only meaningful for inn-type stores that offer rooms (`SetStoreR
 
 ```
 IF
-  Global("iiCheapRooms","GLOBAL",1)
+  Global("iiDemo","GLOBAL",11)
 THEN
   RESPONSE #100
-    SetGlobal("iiCheapRooms","GLOBAL",2)
+    SetGlobal("iiDemo","GLOBAL",12)
     SetRoomPrice("BERNARD",PEASANT,1)
     SetRoomPrice("BERNARD",ROYAL,50)
 END
@@ -43,7 +43,8 @@ END
 ## Requirements
 
 - EEex + InfinityLoader
-- BGEE / BG2EE **2.6.6.0 Win64**
+- BGEE / BG2EE **2.6.6.0 or 2.7.3.0 Win64**
+- Action ID **486**
 
 ## Behaviour notes
 

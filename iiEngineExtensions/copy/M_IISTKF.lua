@@ -1,7 +1,7 @@
 -- iiEEStackDepletion: secondary abilities on stackable items deplete one from the stack
 -- (same as ability 0), instead of consuming the entire stack via a separate charge field.
 -- Requires EEex; start the game with InfinityLoader.exe.
--- Supported: BGEE / BG2EE 2.6.6.0 Win64 (RVAs relative to CItem::GetAbility).
+-- Supported: BGEE / BG2EE 2.6.6.0 and 2.7.3.0 Win64 (RVAs relative to CItem::GetAbility).
 
 (function()
 
@@ -9,7 +9,7 @@
 		error("[iiEEStackDepletion] EEex not active.\n\nDid you forget to start the game with InfinityLoader.exe?")
 	end
 
-	-- Offsets from CItem::GetAbility for BGEE/BG2EE v2.6.6.0 (see docs/symbols-2.6.6.0.md).
+	-- Offsets from CItem::GetAbility; the same in BGEE/BG2EE 2.6.6.0 and 2.7.3.0 (see docs/StackDepletion.md).
 	local OFF_GET_MAX_STACKABLE = 0x870
 	local OFF_GET_USAGE_COUNT   = 0x43E0
 	local OFF_SET_USAGE_COUNT   = 0x53E0

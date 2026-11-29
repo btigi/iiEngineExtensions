@@ -61,7 +61,7 @@
 		error("[iiEEPartyPath] Label CGameArea::OnActivation missing; unsupported EEex/game build.")
 	end
 
-	-- Prologue: push rdi; push r14; push r15  (6 bytes on BGEE/BG2EE 2.6.6.0 x64).
+	-- Prologue: push rdi; push r14; push r15  (6 bytes on BGEE/BG2EE 2.6.6.0 and 2.7.3.0 x64).
 	EEex_DisableCodeProtection()
 	EEex_HookBeforeRestoreWithLabels(onActivation, 0, 6, 6, {
 		{"stack_mod", 8},

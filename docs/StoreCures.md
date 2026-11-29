@@ -1,4 +1,4 @@
-# StoreCures - ACTION.IDS 487 / 488
+# StoreCures — ACTION.IDS 487 / 488
 
 ## Synopsis
 
@@ -37,24 +37,19 @@ Instant actions. Add or remove a cure (temple spell) entry in a store's cures ar
 
 ```
 IF
-  Global("iiNewCure","GLOBAL",1)
+  Global("iiDemo","GLOBAL",13)
 THEN
   RESPONSE #100
-    SetGlobal("iiNewCure","GLOBAL",2)
+    SetGlobal("iiDemo","GLOBAL",14)
     AddStoreCure("TEMPLE1","SPPR103",50)
+    RemoveStoreCure("TEMPLE1","SPPR103")
 END
-```
-
-Remove it later:
-
-```
-RemoveStoreCure("TEMPLE1","SPPR103")
 ```
 
 ## Requirements
 
 - EEex + InfinityLoader
-- BGEE / BG2EE **2.6.6.0 Win64**
+- BGEE / BG2EE **2.6.6.0 or 2.7.3.0 Win64**
 - Action IDs **487** / **488**
 
 ## Behaviour notes

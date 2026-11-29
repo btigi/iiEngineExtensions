@@ -1,4 +1,4 @@
-# HasStolenItem - TRIGGER.IDS 0x4111
+# HasStolenItem — TRIGGER.IDS 0x4111
 
 ## Synopsis
 
@@ -18,18 +18,17 @@ Script trigger. Returns true if the resolved object is a creature (`CGameSprite`
 
 ```
 IF
-  HasStolenItem(Myself)
-  SetGlobal("iiCaughtThief","GLOBAL",0)
+  HasStolenItem(Player1)
 THEN
   RESPONSE #100
-    SetGlobal("iiCaughtThief","GLOBAL",1)
+    DisplayStringHead(Player1,1)
 END
 ```
 
 ## Requirements
 
 - EEex + InfinityLoader
-- BGEE / BG2EE **2.6.6.0 Win64**
+- BGEE / BG2EE **2.6.6.0 or 2.7.3.0 Win64**
 - Trigger ID **0x4111**
 
 ## Behaviour notes

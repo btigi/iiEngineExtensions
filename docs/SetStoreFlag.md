@@ -38,35 +38,22 @@ Bits 7, 8, and 11 are unused/unknown in IESDP; 16–31 are accepted as raw integ
 
 ## Example
 
-Enable cures on an inn (Copper Coronet), then add a cure with `AddStoreCure`:
-
 ```
 IF
-  Global("iiCoronetCures","GLOBAL",1)
+  Global("iiDemo","GLOBAL",3)
 THEN
   RESPONSE #100
-    SetGlobal("iiCoronetCures","GLOBAL",2)
-    SetStoreFlag("BERNARD",CURES,TRUE)
-    AddStoreCure("BERNARD","SPWI119",50)
-END
-```
-
-Disable drink sales at an inn after an event:
-
-```
-IF
-  Global("iiNoDrinks","GLOBAL",1)
-THEN
-  RESPONSE #100
-    SetGlobal("iiNoDrinks","GLOBAL",2)
+    SetGlobal("iiDemo","GLOBAL",4)
     SetStoreFlag("INN2616",DRINKS,FALSE)
+    SetStoreFlag("BERNARD",CURES,TRUE)
+    SetStoreFlag("TEM4802",DONATE,TRUE)
 END
 ```
 
 ## Requirements
 
 - EEex + InfinityLoader
-- BGEE / BG2EE **2.6.6.0 Win64**
+- BGEE / BG2EE **2.6.6.0 or 2.7.3.0 Win64**
 - Action ID **481**
 
 ## Behaviour notes

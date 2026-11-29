@@ -1,4 +1,4 @@
-# RestAttempted / DenyRest
+# RestAttempted / DenyRest — TRIGGER.IDS 0x4113 / ACTION.IDS 489
 
 ## Synopsis
 
@@ -11,6 +11,13 @@ DenyRest()
 
 A player rest-button click runs the master script immediately. `RestAttempted()` is true for that pass. `DenyRest()` cancels the rest. If a script tests the trigger and does not deny, the original button handler runs, including the usual enemies, time-stop, rest-movie, and "you cannot rest" feedback. If no script tests the trigger, the click is cancelled.
 
+## Parameters
+
+| Name | Type | Meaning |
+|------|------|---------|
+| RestAttempted | trigger | No parameters. True only during the rest-button click script pass. |
+| DenyRest | instant action | No parameters. Cancels the pending rest click. |
+
 ## Example
 
 `DisplayString` takes an object and a string reference, not a literal.
@@ -18,7 +25,7 @@ A player rest-button click runs the master script immediately. `RestAttempted()`
 ```
 IF
   RestAttempted()
-  !PartyHasItem("campsupplies")
+  !PartyHasItem("CampSupplies")
 THEN
   RESPONSE #100
     DenyRest()
@@ -29,10 +36,12 @@ END
 ## Requirements
 
 - EEex + InfinityLoader
-- BGEE / BG2EE **2.6.6.0 Win64**
+- BGEE / BG2EE **2.6.6.0 or 2.7.3.0 Win64**
 - Trigger ID **0x4113**, action ID **489**
 
-## Which clicks are gated
+## Behaviour notes
+
+### Which clicks are gated
 
 The check runs when the button is pressed:
 
@@ -45,7 +54,7 @@ The click runs the master object's `ProcessAI` on the path that evaluates trigge
 
 A second click while a check is in progress is ignored.
 
-## Left immediate
+### Left immediate
 
 These do not raise `RestAttempted()` and cannot be cancelled with `DenyRest()`:
 

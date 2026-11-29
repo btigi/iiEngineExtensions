@@ -1,4 +1,4 @@
-# SetStoreRooms - ACTION.IDS 482
+# SetStoreRooms — ACTION.IDS 482
 
 ## Synopsis
 
@@ -29,14 +29,12 @@ Bits 4–31 are accepted as raw integers but have no effect in-game.
 
 ## Example
 
-Disable royal rooms at an inn after an event:
-
 ```
 IF
-  Global("iiNoRoyal","GLOBAL",1)
+  Global("iiDemo","GLOBAL",5)
 THEN
   RESPONSE #100
-    SetGlobal("iiNoRoyal","GLOBAL",2)
+    SetGlobal("iiDemo","GLOBAL",6)
     SetStoreRooms("INN2616",ROYAL,FALSE)
 END
 ```
@@ -50,7 +48,7 @@ SetStoreRooms("INN2616",3,FALSE)
 ## Requirements
 
 - EEex + InfinityLoader
-- BGEE / BG2EE **2.6.6.0 Win64**
+- BGEE / BG2EE **2.6.6.0 or 2.7.3.0 Win64**
 - Action ID **482**
 
 ## Behaviour notes

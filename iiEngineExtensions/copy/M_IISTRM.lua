@@ -2,7 +2,7 @@
 -- ACTION.IDS 482 — sets or clears a bit in the STO room flags dword (file offset 0x005c /
 -- CStore.m_header.m_nInnFlags), then marshals the store so the change is packed into saves.
 -- Requires EEex; start the game with InfinityLoader.exe.
--- Supported: BGEE / BG2EE 2.6.6.0 Win64 (RVAs relative to CItem::GetAbility).
+-- Supported: BGEE / BG2EE 2.6.6.0 and 2.7.3.0 Win64 (RVAs relative to CItem::GetAbility).
 
 (function()
 
@@ -14,7 +14,8 @@
 	local ACTION_ID = 482
 
 	-- CStore::* is not in InfinityLoader's pattern DB; resolve via offsets from a labeled symbol
-	-- (same approach as M_IISTFL). Values from EEex function_names.db for BG2EE 2.6.6.0.
+	-- (same approach as M_IISTFL). Values from EEex function_names.db for BG2EE 2.6.6.0;
+	-- the CStore deltas are the same in 2.7.3.0.
 	local OFF_CTOR_FROM_RESREF = 0x54170 -- CStore::CStore(CResRef&)
 	local OFF_DTOR             = 0x54280 -- CStore::~CStore
 	local OFF_INVALIDATE       = 0x550E0 -- CStore::InvalidateStore
@@ -53,6 +54,7 @@
 	-- void __fastcall f(this)
 	if type(II_StRm_CallThis0) ~= "function" then
 		EEex_JITNearAsLuaFunction("II_StRm_CallThis0", {[[
+			#STACK_MOD(8) ; This was called, the ret ptr broke alignment
 			#MAKE_SHADOW_SPACE(48)
 			mov qword ptr ss:[rsp+#SHADOW_SPACE_BOTTOM(-8)], rbx
 			mov qword ptr ss:[rsp+#SHADOW_SPACE_BOTTOM(-16)], rsi
@@ -86,6 +88,7 @@
 	-- void __fastcall f(this, void* arg)
 	if type(II_StRm_CallThisPtr) ~= "function" then
 		EEex_JITNearAsLuaFunction("II_StRm_CallThisPtr", {[[
+			#STACK_MOD(8) ; This was called, the ret ptr broke alignment
 			#MAKE_SHADOW_SPACE(64)
 			mov qword ptr ss:[rsp+#SHADOW_SPACE_BOTTOM(-8)], rbx
 			mov qword ptr ss:[rsp+#SHADOW_SPACE_BOTTOM(-16)], rsi
@@ -130,6 +133,7 @@
 	-- void f(void* arg) — static InvalidateStore(CResRef&)
 	if type(II_StRm_CallPtr) ~= "function" then
 		EEex_JITNearAsLuaFunction("II_StRm_CallPtr", {[[
+			#STACK_MOD(8) ; This was called, the ret ptr broke alignment
 			#MAKE_SHADOW_SPACE(48)
 			mov qword ptr ss:[rsp+#SHADOW_SPACE_BOTTOM(-8)], rbx
 			mov qword ptr ss:[rsp+#SHADOW_SPACE_BOTTOM(-16)], rsi
@@ -181,6 +185,13 @@
 			return normalizeStoreResref(s)
 		end
 		return ""
+	end
+
+	-- CStore::SetResRef reads the STO data without a null check, so constructing a CStore for a
+	-- resref that has no (readable) STO crashes the game. Check before loading.
+	-- CResRef keeps 8 characters, so look up the same truncated name the engine would.
+	local function storeResourceExists(storeName)
+		return EEex_Resource_Demand(storeName:sub(1, 8), "STO") ~= nil
 	end
 
 	local function applyFlagBit(flags, bitIndex, setBit)
@@ -277,6 +288,10 @@
 		local setBit = curAction.m_specificID2 ~= 0
 
 		if storeName == "" or type(bitIndex) ~= "number" or bitIndex < 0 or bitIndex > 31 then
+			return EEex_Action_ReturnType.ACTION_ERROR
+		end
+
+		if not storeResourceExists(storeName) then
 			return EEex_Action_ReturnType.ACTION_ERROR
 		end
 
